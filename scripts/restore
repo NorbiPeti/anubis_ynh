@@ -5,6 +5,7 @@
 #=================================================
 
 source /usr/share/yunohost/helpers
+source _common.sh
 
 #=================================================
 # RESTORE THE APP MAIN DIR
@@ -24,6 +25,7 @@ ynh_restore "/etc/systemd/system/$app.service"
 systemctl enable "$app.service" --quiet
 
 yunohost service add "$app" --description="HTTP defense proxy" --log="/var/log/$app/$app.log"
+# TODO
 
 #=================================================
 # RELOAD NGINX AND PHP-FPM OR THE APP SERVICE

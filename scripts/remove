@@ -5,6 +5,12 @@
 #=================================================
 
 source /usr/share/yunohost/helpers
+source _common.sh
+
+#=================================================
+ynh_script_progression "Restoring the default nginx configuration..."
+
+remove_hook
 
 #=================================================
 # REMOVE SYSTEM CONFIGURATION
@@ -15,7 +21,7 @@ ynh_script_progression "Removing system configurations related to $app..."
 if ynh_hide_warnings yunohost service status "$app" >/dev/null; then
     yunohost service remove "$app"
 fi
-ynh_config_remove_systemd
+remove_system_files
 
 ynh_config_remove_nginx
 

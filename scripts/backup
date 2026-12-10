@@ -5,6 +5,7 @@
 #=================================================
 
 source /usr/share/yunohost/helpers
+source _common.sh
 
 ynh_print_info "Declaring files to be backed up..."
 
