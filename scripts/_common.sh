@@ -4,7 +4,7 @@ nginx_inc_dir="/etc/nginx/conf.d"
 regen_hook_dir="/etc/yunohost/hooks.d/conf_regen"
 # This hook runs on each nginx conf regen. Can't use only the app name here because YunoHost removes hooks suffixed with
 # $app once the installation is finished.
-regen_hook="$regen_hook_dir/95-nginx_${app}_redirect"
+regen_hook="$regen_hook_dir/96-nginx_${app}_redirect"
 nginx_dropin="/etc/systemd/system/nginx.service.d/$app.conf"
 tmpfiles_conf="/etc/tmpfiles.d/$app.conf"
 
