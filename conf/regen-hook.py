@@ -22,7 +22,7 @@ if not os.path.exists(conf_dir):
     sys.exit(0)
 
 # Make sure the necessary files exist and nginx can load
-if not os.path.exists(f"{final_conf_dir}/anubis/anubis-conf.inc") or not os.path.exists(f"{final_conf_dir}/anubis/anubis-upstream.conf"):
+if not os.path.exists(f"{final_conf_dir}/anubis/anubis-conf.inc") or not os.path.exists(f"{final_conf_dir}/anubis-upstream.conf"):
     sys.exit(0)
 
 result = subprocess.run(['yunohost', 'domain', 'list'], capture_output=True, text=True)
