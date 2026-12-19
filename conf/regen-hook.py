@@ -52,6 +52,14 @@ for domain in domains:
             flags=re.MULTILINE
         )
 
+        # Ssowat needs to run after Anubis to make sure it doesn't redirect for .within-website
+        updated_contents = re.sub(
+            rf'^\s+access_by_lua_file /usr/share/ssowat/access.lua;\n',
+            '',
+            updated_contents,
+            flags=re.MULTILINE
+        )
+
         updated_contents += f"""
 
 server {{
@@ -59,6 +67,8 @@ server {{
     set_real_ip_from unix:;
     real_ip_header X-Real-IP;
     server_name {domain};
+    
+    access_by_lua_file /usr/share/ssowat/access.lua;
 
     include {final_conf_dir}/{domain}.d/*.conf;
 }}
@@ -66,3 +76,14 @@ server {{
 
     with open(f"{conf_dir}/{domain}.conf", "w") as file:
         file.write(updated_contents)
+
+    # Some apps rely on the original scheme but the connection with Anubis is always unencrypted so replace it
+    for filename in os.listdir(f"{conf_dir}/{domain}.d/"):
+        if not filename.endswith(".conf"):
+            continue
+
+        with open(f"{conf_dir}/{domain}.d/{filename}", "r") as file:
+            contents = file.read()
+
+        with open(f"{conf_dir}/{domain}.d/{filename}", "w") as file:
+            file.write(contents.replace('$scheme', '$real_scheme'))
