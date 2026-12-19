@@ -19,25 +19,22 @@ ynh_systemctl --service="$app" --action="stop"
 #=================================================
 ynh_script_progression "Upgrading source files..."
 
-ynh_setup_source --dest_dir="$install_dir" --full_replace --keep=".env"
+# Download, check integrity, uncompress and patch the source from manifest.toml
+ynh_setup_source --dest_dir="$install_dir"
 
-chmod +x "$install_dir/anubis"
+chmod +x "$install_dir/bin/anubis"
 
 #=================================================
-# UPDATE A CONFIG FILE
+# UPDATE APP CONFIGURATION
 #=================================================
 ynh_script_progression "Updating $app's configuration files..."
 
 ynh_config_add --template=".env" --destination="$install_dir/anubis.env"
 
 #=================================================
-# REAPPLY SYSTEM CONFIGURATION
+# SYSTEM CONFIGURATION
 #=================================================
-ynh_script_progression "Upgrading system configurations related to $app..."
-
-#ynh_config_add_nginx
-
-ynh_config_add_systemd
+ynh_script_progression "Adding system configurations related to $app..."
 
 yunohost service add "$app" --description="HTTP defense proxy" --log="/var/log/$app/$app.log"
 
@@ -48,7 +45,13 @@ install_system_files
 #=================================================
 ynh_script_progression "Starting $app's systemd service..."
 
+# Start a systemd service
 ynh_systemctl --service="$app" --action="start"
+
+#=================================================
+ynh_script_progression "Redirecting domains to Anubis..."
+
+install_hook
 
 #=================================================
 # END OF SCRIPT

@@ -5,7 +5,7 @@
 #=================================================
 
 source /usr/share/yunohost/helpers
-source _common.sh
+source ../settings/scripts/_common.sh
 
 #=================================================
 # RESTORE THE APP MAIN DIR
@@ -19,22 +19,25 @@ ynh_restore "$install_dir"
 #=================================================
 ynh_script_progression "Restoring system configurations related to $app..."
 
-ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
-
 ynh_restore "/etc/systemd/system/$app.service"
 systemctl enable "$app.service" --quiet
 
 yunohost service add "$app" --description="HTTP defense proxy" --log="/var/log/$app/$app.log"
-# TODO
+
+install_system_files
 
 #=================================================
-# RELOAD NGINX AND PHP-FPM OR THE APP SERVICE
+# START SYSTEMD SERVICE
 #=================================================
-ynh_script_progression "Reloading NGINX web server and $app's service..."
+ynh_script_progression "Starting $app's systemd service..."
 
+# Start a systemd service
 ynh_systemctl --service="$app" --action="start"
 
-ynh_systemctl --service=nginx --action=reload
+#=================================================
+ynh_script_progression "Redirecting domains to Anubis..."
+
+install_hook
 
 #=================================================
 # END OF SCRIPT
